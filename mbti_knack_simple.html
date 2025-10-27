@@ -1,0 +1,190 @@
+<div id="mbtiAssessment" style="border: 1px solid black; padding: 20px; background: white; color: black; font-family: Arial, sans-serif;">
+    <div id="assessmentHeader" style="text-align: center; padding: 20px; border-bottom: 1px solid black;">
+        <h1 style="font-size: 2em; margin-bottom: 10px;">Professional Personality Assessment</h1>
+        <p style="margin-bottom: 20px;">Discover workplace personality types through this comprehensive assessment</p>
+        <div style="border: 1px solid black; height: 8px; background: white;">
+            <div id="progressBar" style="height: 100%; background: black; width: 0%; transition: width 0.3s;"></div>
+        </div>
+    </div>
+
+    <div id="introSection" style="padding: 20px; text-align: center;">
+        <h2 style="margin-bottom: 20px;">Welcome to the Personality Assessment</h2>
+        <p style="line-height: 1.6; margin-bottom: 20px;">This assessment consists of 40 questions designed to identify personality preferences across four key dimensions. There are no right or wrong answers - simply choose the response that feels most natural or comfortable for you in a workplace context.</p>
+        <p style="line-height: 1.6; margin-bottom: 20px;">The assessment typically takes 10-15 minutes to complete. Answer honestly based on your actual preferences, not how you think you should respond.</p>
+        <button onclick="startMBTI()" style="background: white; color: black; border: 2px solid black; padding: 12px 40px; font-size: 1.1em; cursor: pointer;">Begin Assessment</button>
+    </div>
+
+    <div id="questionSection" style="display: none; padding: 20px;"></div>
+    <div id="resultsSection" style="display: none; padding: 20px;"></div>
+</div>
+
+<script>
+window.mbtiQuestions = [
+    // Extraversion vs Introversion
+    {t:"At a company event, you typically:",d:"EI",a:[{t:"Strongly prefer mingling with many people",v:2},{t:"Somewhat enjoy meeting new colleagues",v:1},{t:"Prefer deep conversations with a few people",v:-1},{t:"Find large gatherings draining",v:-2}]},
+    {t:"When working on a project, you prefer:",d:"EI",a:[{t:"Constant collaboration and brainstorming",v:2},{t:"Regular team check-ins",v:1},{t:"Mostly independent work",v:-1},{t:"Complete autonomy and minimal meetings",v:-2}]},
+    {t:"Your ideal work environment is:",d:"EI",a:[{t:"Open office with lots of interaction",v:2},{t:"Shared space with some privacy",v:1},{t:"Quiet space with minimal distractions",v:-1},{t:"Private office or remote work",v:-2}]},
+    {t:"After a busy workday, you recharge by:",d:"EI",a:[{t:"Going out with colleagues",v:2},{t:"Casual socializing",v:1},{t:"Quiet activities alone",v:-1},{t:"Complete solitude and reflection",v:-2}]},
+    {t:"In meetings, you typically:",d:"EI",a:[{t:"Speak up immediately with ideas",v:2},{t:"Contribute regularly",v:1},{t:"Listen first, then contribute",v:-1},{t:"Prefer to process internally first",v:-2}]},
+    {t:"Your communication style tends to be:",d:"EI",a:[{t:"Very verbal and expressive",v:2},{t:"Open and talkative",v:1},{t:"Measured and thoughtful",v:-1},{t:"Reserved and written-preferred",v:-2}]},
+    {t:"When solving problems, you prefer to:",d:"EI",a:[{t:"Talk through ideas with others immediately",v:2},{t:"Discuss options with colleagues",v:1},{t:"Think through solutions first",v:-1},{t:"Work through problems independently",v:-2}]},
+    {t:"Your energy level is highest when:",d:"EI",a:[{t:"Working in a bustling team environment",v:2},{t:"Collaborating with others",v:1},{t:"Working with minimal interruptions",v:-1},{t:"Working completely alone",v:-2}]},
+    {t:"You prefer feedback to be:",d:"EI",a:[{t:"Given verbally in group settings",v:2},{t:"Discussed face-to-face",v:1},{t:"Provided one-on-one",v:-1},{t:"Delivered in writing to process",v:-2}]},
+    {t:"Your ideal team size is:",d:"EI",a:[{t:"Large, diverse groups (10+)",v:2},{t:"Medium groups (5-10)",v:1},{t:"Small teams (2-4)",v:-1},{t:"Working alone or with one partner",v:-2}]},
+    // Sensing vs Intuition
+    {t:"When learning something new, you prefer:",d:"SN",a:[{t:"Concrete examples and hands-on practice",v:2},{t:"Step-by-step instructions",v:1},{t:"Understanding concepts first",v:-1},{t:"Exploring theories and possibilities",v:-2}]},
+    {t:"You trust decisions based on:",d:"SN",a:[{t:"Proven facts and past experience",v:2},{t:"Practical evidence",v:1},{t:"Patterns and insights",v:-1},{t:"Intuition and future possibilities",v:-2}]},
+    {t:"When presenting ideas, you focus on:",d:"SN",a:[{t:"Specific details and real examples",v:2},{t:"Practical applications",v:1},{t:"Overall vision",v:-1},{t:"Big picture and future potential",v:-2}]},
+    {t:"You prefer work that involves:",d:"SN",a:[{t:"Established procedures and methods",v:2},{t:"Practical problem-solving",v:1},{t:"Innovation and improvement",v:-1},{t:"Creating entirely new approaches",v:-2}]},
+    {t:"When reading reports, you focus first on:",d:"SN",a:[{t:"Specific data and facts",v:2},{t:"Detailed findings",v:1},{t:"Overall conclusions",v:-1},{t:"Implications and possibilities",v:-2}]},
+    {t:"Your approach to planning is:",d:"SN",a:[{t:"Detailed with specific timelines",v:2},{t:"Structured and sequential",v:1},{t:"Flexible with general goals",v:-1},{t:"Adaptive based on emerging patterns",v:-2}]},
+    {t:"You're most comfortable with:",d:"SN",a:[{t:"Time-tested, reliable methods",v:2},{t:"Proven approaches",v:1},{t:"New methodologies",v:-1},{t:"Experimental and untested ideas",v:-2}]},
+    {t:"In conversations, you tend to:",d:"SN",a:[{t:"Discuss specific events and facts",v:2},{t:"Share concrete experiences",v:1},{t:"Explore ideas and concepts",v:-1},{t:"Discuss theories and possibilities",v:-2}]},
+    {t:"You prefer instructions that are:",d:"SN",a:[{t:"Extremely detailed and specific",v:2},{t:"Clear and sequential",v:1},{t:"General guidelines",v:-1},{t:"Open-ended objectives",v:-2}]},
+    {t:"Your memory tends to focus on:",d:"SN",a:[{t:"Exact details and specific facts",v:2},{t:"Practical information",v:1},{t:"General impressions",v:-1},{t:"Patterns and connections",v:-2}]},
+    // Thinking vs Feeling
+    {t:"When making decisions, you prioritize:",d:"TF",a:[{t:"Logic and objective analysis",v:2},{t:"Facts and efficiency",v:1},{t:"People's needs and values",v:-1},{t:"Harmony and individual impact",v:-2}]},
+    {t:"In conflicts, you tend to:",d:"TF",a:[{t:"Focus purely on facts and logic",v:2},{t:"Analyze the situation objectively",v:1},{t:"Consider everyone's feelings",v:-1},{t:"Prioritize maintaining relationships",v:-2}]},
+    {t:"When giving feedback, you:",d:"TF",a:[{t:"Are direct and focus on improvements",v:2},{t:"Provide honest, constructive criticism",v:1},{t:"Balance criticism with encouragement",v:-1},{t:"Emphasize positives and soften negatives",v:-2}]},
+    {t:"You're most motivated by:",d:"TF",a:[{t:"Achieving measurable results",v:2},{t:"Meeting objectives efficiently",v:1},{t:"Making a positive impact on people",v:-1},{t:"Creating harmony and helping others",v:-2}]},
+    {t:"When evaluating ideas, you focus on:",d:"TF",a:[{t:"Logical consistency and evidence",v:2},{t:"Practical effectiveness",v:1},{t:"Impact on people involved",v:-1},{t:"Values and personal meaning",v:-2}]},
+    {t:"Your management style emphasizes:",d:"TF",a:[{t:"Clear expectations and performance",v:2},{t:"Efficiency and results",v:1},{t:"Team morale and development",v:-1},{t:"Individual growth and wellbeing",v:-2}]},
+    {t:"You believe workplace decisions should be:",d:"TF",a:[{t:"Based purely on data and logic",v:2},{t:"Primarily objective",v:1},{t:"Considerate of people's feelings",v:-1},{t:"Centered on human values",v:-2}]},
+    {t:"When someone is upset at work, you:",d:"TF",a:[{t:"Focus on solving the problem",v:2},{t:"Identify practical solutions",v:1},{t:"Offer emotional support",v:-1},{t:"Prioritize their emotional needs",v:-2}]},
+    {t:"You prefer recognition for:",d:"TF",a:[{t:"Achieving exceptional results",v:2},{t:"Technical competence",v:1},{t:"Collaboration and teamwork",v:-1},{t:"Caring and supporting others",v:-2}]},
+    {t:"In negotiations, you:",d:"TF",a:[{t:"Focus on facts and bottom line",v:2},{t:"Emphasize logical arguments",v:1},{t:"Consider all parties' needs",v:-1},{t:"Prioritize win-win relationships",v:-2}]},
+    // Judging vs Perceiving
+    {t:"Your workspace typically is:",d:"JP",a:[{t:"Highly organized with everything in place",v:2},{t:"Neat and structured",v:1},{t:"Flexible and somewhat cluttered",v:-1},{t:"Creative chaos that works for you",v:-2}]},
+    {t:"When starting projects, you:",d:"JP",a:[{t:"Create detailed plans before beginning",v:2},{t:"Outline major milestones",v:1},{t:"Start with a loose framework",v:-1},{t:"Dive in and figure it out as you go",v:-2}]},
+    {t:"Deadlines for you are:",d:"JP",a:[{t:"Sacred and never missed",v:2},{t:"Important to meet",v:1},{t:"Flexible guidelines",v:-1},{t:"Starting points for negotiation",v:-2}]},
+    {t:"You prefer your schedule to be:",d:"JP",a:[{t:"Completely planned in advance",v:2},{t:"Structured with clear timeframes",v:1},{t:"Flexible with room for changes",v:-1},{t:"Open and spontaneous",v:-2}]},
+    {t:"When rules exist, you:",d:"JP",a:[{t:"Always follow them exactly",v:2},{t:"Generally respect them",v:1},{t:"See them as guidelines",v:-1},{t:"Question and adapt them as needed",v:-2}]},
+    {t:"Your decision-making style is:",d:"JP",a:[{t:"Quick and decisive once informed",v:2},{t:"Timely with clear closure",v:1},{t:"Open to revision",v:-1},{t:"Continuously evolving",v:-2}]},
+    {t:"You feel most comfortable when:",d:"JP",a:[{t:"Everything is settled and decided",v:2},{t:"Major decisions are finalized",v:1},{t:"Options remain open",v:-1},{t:"Nothing is set in stone",v:-2}]},
+    {t:"Your approach to tasks is:",d:"JP",a:[{t:"Complete one before starting another",v:2},{t:"Finish most before moving on",v:1},{t:"Work on multiple simultaneously",v:-1},{t:"Jump between many as inspired",v:-2}]},
+    {t:"Change in plans makes you feel:",d:"JP",a:[{t:"Very uncomfortable and stressed",v:2},{t:"Somewhat disrupted",v:1},{t:"Adaptable and flexible",v:-1},{t:"Energized by new possibilities",v:-2}]},
+    {t:"You prefer meetings that:",d:"JP",a:[{t:"Follow a strict agenda",v:2},{t:"Have clear objectives",v:1},{t:"Allow for organic discussion",v:-1},{t:"Evolve based on the conversation",v:-2}]}
+];
+
+window.mbtiTypes = {
+    'INTJ':{n:'The Architect',d:'Strategic, innovative, and independent. INTJs are natural leaders who excel at developing long-range plans and solving complex problems.',s:['Strategic thinking','Independent','Decisive','Innovative','Determined']},
+    'INTP':{n:'The Thinker',d:'Analytical, objective, and intellectually curious. INTPs excel at theoretical problem-solving and developing innovative solutions.',s:['Analytical','Objective','Creative','Logical','Independent']},
+    'ENTJ':{n:'The Commander',d:'Bold, confident, and natural leaders. ENTJs excel at organizing people and resources to achieve long-term goals.',s:['Leadership','Strategic','Confident','Decisive','Efficient']},
+    'ENTP':{n:'The Debater',d:'Innovative, curious, and intellectually agile. ENTPs excel at generating ideas and solving complex challenges.',s:['Innovative','Adaptable','Strategic','Charismatic','Analytical']},
+    'INFJ':{n:'The Advocate',d:'Insightful, principled, and passionate. INFJs combine vision with practicality to make a meaningful impact.',s:['Insightful','Principled','Creative','Dedicated','Altruistic']},
+    'INFP':{n:'The Mediator',d:'Creative, empathetic, and idealistic. INFPs are driven by values and seek meaningful work.',s:['Creative','Empathetic','Flexible','Passionate','Dedicated']},
+    'ENFJ':{n:'The Protagonist',d:'Charismatic, inspiring, and altruistic. ENFJs excel at bringing out the best in others.',s:['Charismatic','Empathetic','Organized','Diplomatic','Inspiring']},
+    'ENFP':{n:'The Campaigner',d:'Enthusiastic, creative, and sociable. ENFPs bring energy and innovation to their work.',s:['Enthusiastic','Creative','Flexible','Optimistic','Communicative']},
+    'ISTJ':{n:'The Logistician',d:'Practical, reliable, and duty-focused. ISTJs excel at maintaining order and ensuring quality.',s:['Reliable','Thorough','Methodical','Responsible','Practical']},
+    'ISFJ':{n:'The Defender',d:'Supportive, reliable, and detail-oriented. ISFJs excel at creating harmony and supporting others.',s:['Supportive','Reliable','Patient','Practical','Loyal']},
+    'ESTJ':{n:'The Executive',d:'Organized, practical, and results-driven. ESTJs excel at managing projects and leading teams.',s:['Organized','Practical','Decisive','Direct','Responsible']},
+    'ESFJ':{n:'The Consul',d:'Caring, social, and organized. ESFJs excel at creating positive team environments.',s:['Supportive','Responsible','Cooperative','Practical','Loyal']},
+    'ISTP':{n:'The Virtuoso',d:'Practical, observant, and adaptable. ISTPs excel at troubleshooting and hands-on problem solving.',s:['Practical','Observant','Adaptable','Independent','Logical']},
+    'ISFP':{n:'The Adventurer',d:'Flexible, creative, and considerate. ISFPs bring artistic sensibility and personal touch to their work.',s:['Creative','Flexible','Observant','Supportive','Practical']},
+    'ESTP':{n:'The Entrepreneur',d:'Energetic, perceptive, and action-oriented. ESTPs excel at solving immediate problems and seizing opportunities.',s:['Adaptable','Energetic','Practical','Observant','Direct']},
+    'ESFP':{n:'The Entertainer',d:'Enthusiastic, spontaneous, and people-focused. ESFPs bring energy and positivity to team environments.',s:['Enthusiastic','Adaptable','Friendly','Observant','Practical']}
+};
+
+var currentQ = 0;
+var responses = [];
+
+function startMBTI() {
+    document.getElementById('introSection').style.display = 'none';
+    document.getElementById('questionSection').style.display = 'block';
+    showQuestion();
+}
+
+function showQuestion() {
+    var q = window.mbtiQuestions[currentQ];
+    var html = '<div style="border: 1px solid black; padding: 20px; margin-bottom: 20px;">';
+    html += '<div style="font-weight: bold; margin-bottom: 10px;">Question ' + (currentQ + 1) + ' of 40</div>';
+    html += '<div style="font-size: 1.1em; margin-bottom: 20px;">' + q.t + '</div>';
+    html += '<div style="display: flex; flex-wrap: wrap; gap: 10px;">';
+    for (var i = 0; i < q.a.length; i++) {
+        html += '<button onclick="answer(\'' + q.d + '\',' + q.a[i].v + ')" style="flex: 1; min-width: 120px; padding: 10px; background: white; border: 1px solid black; cursor: pointer;">' + q.a[i].t + '</button>';
+    }
+    html += '</div></div>';
+    html += '<div style="display: flex; justify-content: space-between; align-items: center;">';
+    html += '<button onclick="prevQ()" ' + (currentQ === 0 ? 'disabled' : '') + ' style="padding: 8px 20px; border: 1px solid black; background: white; cursor: pointer;">Previous</button>';
+    html += '<span>Question ' + (currentQ + 1) + ' / 40</span>';
+    html += '<button onclick="skipQ()" style="padding: 8px 20px; border: 1px solid black; background: white; cursor: pointer;">Skip</button>';
+    html += '</div>';
+    document.getElementById('questionSection').innerHTML = html;
+    document.getElementById('progressBar').style.width = ((currentQ + 1) / 40 * 100) + '%';
+}
+
+function answer(dim, val) {
+    responses[currentQ] = {d: dim, v: val};
+    nextQ();
+}
+
+function nextQ() {
+    if (currentQ < 39) {
+        currentQ++;
+        showQuestion();
+    } else {
+        calcResults();
+    }
+}
+
+function prevQ() {
+    if (currentQ > 0) {
+        currentQ--;
+        showQuestion();
+    }
+}
+
+function skipQ() {
+    responses[currentQ] = null;
+    nextQ();
+}
+
+function calcResults() {
+    var scores = {EI:0, SN:0, TF:0, JP:0};
+    for (var i = 0; i < responses.length; i++) {
+        if (responses[i]) {
+            scores[responses[i].d] += responses[i].v;
+        }
+    }
+    
+    var type = '';
+    type += scores.EI > 0 ? 'E' : 'I';
+    type += scores.SN > 0 ? 'S' : 'N';
+    type += scores.TF > 0 ? 'T' : 'F';
+    type += scores.JP > 0 ? 'J' : 'P';
+    
+    showResults(type, scores);
+}
+
+function showResults(type, scores) {
+    var info = window.mbtiTypes[type];
+    var html = '<div style="border: 2px solid black; padding: 20px; text-align: center; margin-bottom: 20px;">';
+    html += '<div style="font-size: 3em; font-weight: bold;">' + type + '</div>';
+    html += '<div style="font-size: 1.3em;">' + info.n + '</div>';
+    html += '</div>';
+    
+    html += '<div style="border: 1px solid black; padding: 20px; margin-bottom: 20px;">';
+    html += '<h3 style="font-weight: bold; margin-bottom: 10px;">Profile Overview</h3>';
+    html += '<p>' + info.d + '</p>';
+    html += '<h3 style="font-weight: bold; margin-top: 15px; margin-bottom: 10px;">Key Strengths</h3>';
+    html += '<ul style="margin-left: 20px;">';
+    for (var i = 0; i < info.s.length; i++) {
+        html += '<li>' + info.s[i] + '</li>';
+    }
+    html += '</ul></div>';
+    
+    html += '<button onclick="resetMBTI()" style="display: block; margin: 20px auto; padding: 10px 30px; background: white; border: 2px solid black; cursor: pointer;">Take Assessment Again</button>';
+    
+    document.getElementById('questionSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'block';
+    document.getElementById('resultsSection').innerHTML = html;
+}
+
+function resetMBTI() {
+    currentQ = 0;
+    responses = [];
+    document.getElementById('resultsSection').style.display = 'none';
+    document.getElementById('introSection').style.display = 'block';
+    document.getElementById('progressBar').style.width = '0%';
+}
+</script>
